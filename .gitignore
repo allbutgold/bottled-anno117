@@ -1,0 +1,13 @@
+# Built locally from ags_proxy.c by build.sh: no binaries in the repo
+*.dll
+# Local only: logs, dumps, recordings and anything that can hold personal data
+*.log
+*.dmp
+*.mdmp
+*.breport
+*.mov
+*.mp4
+*.cxlog
+.claude/
+.DS_Store
+__pycache__/
