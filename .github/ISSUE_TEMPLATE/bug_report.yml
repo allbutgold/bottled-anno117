@@ -1,0 +1,44 @@
+name: Something doesn't work
+description: Anno 117 won't start, crashes, freezes or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Logs from CrossOver, Wine and the game contain your Mac user name, computer
+        name and similar. Before pasting any, run `python3 -I tools/privacy_check.py --fix FILE` on it, and
+        check screenshots for your Steam/Ubisoft name.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of ./check.sh
+      description: Run it in Terminal from this folder and paste the result.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS version
+      placeholder: MacBook Pro 14" M3 Pro, 18 GB, macOS 26.7
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: CrossOver, Game Porting Toolkit and game versions
+      placeholder: CrossOver 25.1.1, GPTK 4.0 beta 3, game 3.0.1
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed personal details (user name, computer name, account names) from what I pasted.
+          required: true
