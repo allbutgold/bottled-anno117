@@ -204,3 +204,8 @@ This puts the game's original DLL and CrossOver's own D3DMetal back and removes 
 The overall approach was informed by the README of
 [maxhenkentech/anno117-mac-crossover](https://github.com/maxhenkentech/anno117-mac-crossover).
 All code here was written independently.
+
+## License
+
+MIT, see [LICENSE](LICENSE). It covers the code and documentation in this repository. Apple's Game Porting Toolkit,
+AMD's AGS library, Ubisoft Connect and the game's own files are not included and stay under their owners' terms.
