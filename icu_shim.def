@@ -1,0 +1,16 @@
+LIBRARY icu.dll
+EXPORTS
+  ucal_close
+  ucal_get
+  ucal_getCanonicalTimeZoneID
+  ucal_getDefaultTimeZone
+  ucal_getTZDataVersion
+  ucal_getTimeZoneDisplayName
+  ucal_getTimeZoneTransitionDate
+  ucal_inDaylightTime
+  ucal_open
+  ucal_openTimeZoneIDEnumeration
+  ucal_setMillis
+  uenum_close
+  uenum_count
+  uenum_unext

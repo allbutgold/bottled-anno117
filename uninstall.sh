@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Removes this setup.
 #   ./uninstall.sh          put the game's original amd_ags_x64.dll back
-#   ./uninstall.sh --all    also remove the bottle environment variables this setup added
+#   ./uninstall.sh --all    also remove icu.dll and the bottle environment variables this setup added
 #                           and put CrossOver's own D3DMetal back
 # GameInput.dll and Retina mode stay: the game needs the first, the second is harmless.
 set -euo pipefail
@@ -17,6 +17,7 @@ fi
 
 if (( ALL )); then
   stop_bottle
+  if is_icu_shim "$SYS32BIT/icu.dll"; then rm -f "$SYS32BIT/icu.dll"; echo "removed icu.dll"; fi
   for kv in "${REQUIRED_ENV[@]}" "${DEFAULT_ENV[@]}" ANNO_SHIM_DEBUG= ANNO_SHIM_NOCLIP= ANNO_SHIM_KEEPDIALOG= ANNO_SHIM_HDR= D3DM_MTL4= ANNO_CONNECT_OFFLINE=; do
     [[ -n "$(env_get "${kv%%=*}")" ]] && { env_unset "${kv%%=*}"; echo "removed ${kv%%=*}"; }
   done
