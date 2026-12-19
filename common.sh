@@ -7,6 +7,7 @@ GPTK="$CX/lib64/apple_gptk"
 B="$HOME/Library/Application Support/CrossOver/Bottles/$BOTTLE"
 CONF="$B/cxbottle.conf"
 SYS="$B/drive_c/windows/system32"
+SYS32BIT="$B/drive_c/windows/syswow64"   # system32 as 32-bit programs such as Ubisoft Connect see it
 UBI='C:\Program Files (x86)\Ubisoft\Ubisoft Game Launcher'
 GAME="$B/drive_c/Program Files (x86)/Ubisoft/Ubisoft Game Launcher/games/Anno 117 - Pax Romana/Bin/Win64"
 BK="$HOME/anno117-shim-backup"
@@ -74,6 +75,7 @@ d3dmetal_version() {
 }
 major() { local v="${1%%.*}"; [[ "$v" == <-> ]] && print -r -- "$v" || print 0; }
 is_proxy() { [[ -f "$1" ]] && grep -q "ags_shim_own" "$1"; }
+is_icu_shim() { [[ -f "$1" ]] && grep -q "anno_icu_shim" "$1"; }
 
 # Read and write "NAME" = "VALUE" lines in cxbottle.conf [EnvironmentVariables].
 # Names and values reach perl through the environment, never as code.

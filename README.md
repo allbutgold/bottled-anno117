@@ -32,7 +32,7 @@
 | | |
 |---|---|
 | **Works** | Campaigns, the benchmark, cloud saves, borderless window below the notch |
-| **Tested on** | MacBook Pro 14" M3 Pro (18 GB), macOS 26.7, CrossOver 25.1.1, Game Porting Toolkit 4.0 beta 3, game 3.0.1 |
+| **Tested on** | MacBook Pro 14" M3 Pro (18 GB), macOS 26.7, CrossOver 25.1.1, Game Porting Toolkit 4.0 beta 3, Ubisoft Connect 175.4 |
 | **Performance** | ~28 fps average against a 30 fps cap at 3024×1890 with FSR Performance |
 | **Setup time** | About 10 minutes, mostly downloads |
 | **Undo** | `./uninstall.sh --all` puts everything back |
@@ -43,7 +43,7 @@
 
 - [ ] A CrossOver bottle (Windows 10 64-bit, Graphics **D3DMetal**) named `Ubisoft Connect-2`, with Ubisoft Connect and Anno 117 installed in it. Another name works too, see [Commands](#commands).
 - [ ] Apple's [Game Porting Toolkit](https://developer.apple.com/games/game-porting-toolkit/) `.dmg` (4.0 beta 3) in your **Downloads** folder. It needs a free Apple Developer account; Apple's files aren't included here. Keep the file: every CrossOver update needs it again.
-- [ ] The MinGW compiler, which builds the small DLL from source: `brew install mingw-w64`
+- [ ] The MinGW compiler, which builds the two small DLLs from source: `brew install mingw-w64`
 
 ### 1. Get this folder
 
@@ -80,7 +80,7 @@ Double-click **Start Anno 117.command**. Starting the game from CrossOver works 
 | `noclip` | off | Let the pointer leave the game window |
 | `keepdialog` | off | Show the "Outdated graphics driver" dialog instead of clicking OK |
 | `debug` | off | Log every frame the game shows (troubleshooting only) |
-| `offline` | off | Start Ubisoft Connect offline (see [Troubleshooting](#troubleshooting)) |
+| `offline` | off | Start Ubisoft Connect offline; a game update needs one online start first |
 | `cloudsaves` | on | Ubisoft Connect cloud save sync |
 
 <details>
@@ -94,6 +94,7 @@ Most are variables in the bottle's `cxbottle.conf` and apply the next time the g
 | Symptom | Cause | Fix |
 |---|---|---|
 | Ubisoft Connect spins forever, the game never appears | The game imports `GameInput.dll`; the bundled redist only installs `GameInputRedist.dll` | Copied to `system32/GameInput.dll` |
+| Ubisoft Connect closes just before the game starts (since 8 December 2026) | Connect needs Windows' `icu.dll`, which Wine 10 doesn't have | A small `icu.dll` built from `icu_shim.c`, see [How it works](#how-it-works) |
 | Crash `c0000409` at startup | The game requires AVX, which Rosetta hides by default | `ROSETTA_ADVERTISE_AVX=1` in the bottle |
 | "Outdated graphics driver!" dialog blocks startup | D3DMetal's fake NVIDIA driver version is older than the game wants | The proxy DLL clicks OK for you |
 | Black screen, nothing is ever drawn | The game only creates *composition* swapchains, which D3DMetal doesn't display | The proxy DLL redirects them to ordinary window swapchains |
@@ -132,11 +133,17 @@ Use *Start Anno 117.command* or `./launch.sh`: they clear a stuck `upc.exe` firs
 </details>
 
 <details>
-<summary><b>Ubisoft Connect crashes when I press Play, before the splash screen</b></summary>
+<summary><b>Ubisoft Connect closes when I press Play, before the splash screen</b></summary>
 
-Seen since 8 December 2026 with Ubisoft Connect 175.2. The game log in Documents gets no new file, the DLL log shows a single `ags proxy loaded` line and no `agsInitialize`, and Connect's `launcher_log.txt` ends at `Starting game session`; a crash report appears in `drive_c/ProgramData/Ubisoft/Ubisoft Game Launcher/crashes/`. Game settings, cloud saves and the activation cache aren't the cause, so the trigger is most likely on Ubisoft's side.
+Quit Ubisoft Connect, run *Repair after update.command* (or `./install.sh`), then start the game again. Since 8 December 2026 Connect needs an `icu.dll`, which this setup adds.
 
-**Fix**: `./options.sh offline on`, then start with *Start Anno 117.command* or `./launch.sh`. Offline, the game starts normally; achievements, cloud saves and online features are unavailable. Try `./options.sh offline off` now and then to see whether Ubisoft fixed it. Connect occasionally needs to go online to renew the game's activation. `./check.sh` points this out after a crash.
+The signs: Connect may show *Synchronizing your Achievements with the cloud* and then close. The DLL log shows a single `ags proxy loaded` line and no `agsInitialize`, Connect's `launcher_log.txt` stops soon after `Starting game session`, and a new report appears in `drive_c/ProgramData/Ubisoft/Ubisoft Game Launcher/crashes/`.
+</details>
+
+<details>
+<summary><b>The game quits at once with the offline option on</b></summary>
+
+If Connect's `launcher_log.txt` says `Unable to activate game`, a game update needs one start online: run `./options.sh offline off` and start the game.
 </details>
 
 <details>
@@ -177,21 +184,21 @@ Run these in Terminal from this folder. For a bottle with another name, put `BOT
 | `./check.sh` | Read-only status of every piece, the options, the window size and the last benchmark |
 | `./options.sh` | Lists optional settings; `./options.sh NAME on` or `off` changes one |
 | `./apply-settings.py` | Writes graphics and window settings to `engine.ini`. Options: `--fps N` (0 = no cap), `--top PX`, `--fsr MODE`, `--dry-run` |
-| `./install.sh` | Installs the proxy DLL (building it if the source changed), `GameInput.dll`, the bottle variables and Retina mode |
+| `./install.sh` | Installs the proxy DLL (building it if the source changed), `GameInput.dll`, `icu.dll`, the bottle variables and Retina mode |
 | `./swap-d3dmetal.sh` | Installs D3DMetal 4 into CrossOver from the newest toolkit `.dmg` in Downloads; `restore` puts CrossOver's own back |
-| `./uninstall.sh` | Puts the game's original DLL back; `--all` also removes the bottle variables and restores CrossOver's D3DMetal |
-| `./build.sh` | Compiles `ags_proxy.c` into `amd_ags_x64.dll` |
+| `./uninstall.sh` | Puts the game's original DLL back; `--all` also removes `icu.dll` and the bottle variables and restores CrossOver's D3DMetal |
+| `./build.sh` | Compiles `ags_proxy.c` into `amd_ags_x64.dll` and `icu_shim.c` into `icu.dll` |
 
 Backups go to `~/anno117-shim-backup/`: the game's original AGS DLL, the original `cxbottle.conf`, and CrossOver's own D3DMetal.
 
 ## Security and privacy
 
-- **Offline and unprivileged**: the scripts need no network access and no administrator password, and don't touch the game's DRM or anti-cheat. The DLL only changes how the game opens its window, plus the mouse and dialog conveniences.
-- **Built from source**: no prebuilt DLL is included. `build.sh` compiles it from `ags_proxy.c` on your Mac, so you can read exactly what runs.
-- **What changes**: the game folder (`amd_ags_x64.dll`, with the original kept as `amd_ags_orig.dll`), the bottle's `system32` (`GameInput.dll`, `nvngx.dll`, `nvapi64.dll`), `cxbottle.conf`, one registry value (`RetinaMode`), and the `apple_gptk` folder inside CrossOver.app. Everything has a backup or an undo command.
+- **Offline and unprivileged**: the scripts need no network access and no administrator password, and don't touch the game's DRM or anti-cheat. The proxy DLL only changes how the game opens its window, plus the mouse and dialog conveniences; `icu.dll` only answers time zone questions.
+- **Built from source**: no prebuilt DLL is included. `build.sh` compiles both from `ags_proxy.c` and `icu_shim.c` on your Mac, so you can read exactly what runs.
+- **What changes**: the game folder (`amd_ags_x64.dll`, with the original kept as `amd_ags_orig.dll`), the bottle's `system32` (`GameInput.dll`, `nvngx.dll`, `nvapi64.dll`) and `syswow64` (`icu.dll`), `cxbottle.conf`, one registry value (`RetinaMode`), and the `apple_gptk` folder inside CrossOver.app. Everything has a backup or an undo command.
 - **Verified downloads**: the toolkit `.dmg` is checked against a known SHA-256 before anything is copied into CrossOver.
 - **Careful process handling**: stopping and checking processes matches only the Windows programs of this bottle, never other Mac programs or other bottles.
-- **Hardened DLL**: it loads the original AGS by its full path, never keeps memory writable and executable at once, makes its patched function tables read-only, and is built with ASLR and DEP.
+- **Hardened proxy DLL**: it loads the original AGS by its full path, never keeps memory writable and executable at once, makes its patched function tables read-only, and is built with ASLR and DEP.
 - **CrossOver's signature**: replacing files inside CrossOver.app breaks the app's code signature, so macOS can no longer detect later changes to it. After the checksum check, `swap-d3dmetal.sh` also removes the download quarantine flag from the `apple_gptk` folder it replaced. `./swap-d3dmetal.sh restore` puts CrossOver's own files back; a CrossOver update does too.
 - **Your privacy**: logs hold your user name, computer name and similar. Before sharing one, run `python3 -I tools/privacy_check.py FILE` (add `--fix` to mask those details). Contributors can turn the same check on for commits: `git config core.hooksPath .githooks`.
 
@@ -211,19 +218,27 @@ The game loads AMD's `amd_ags_x64.dll` from its own folder. The proxy takes that
 Variables the DLL reads (set them with `./options.sh`, or by hand in `cxbottle.conf` under `[EnvironmentVariables]`): `ANNO_SHIM_DEBUG`, `ANNO_SHIM_NOCLIP`, `ANNO_SHIM_KEEPDIALOG`, and `ANNO_SHIM_HDR=1`, which gives the game window to the HDR swapchain instead of the SDR one.
 </details>
 
+<details>
+<summary>Why Ubisoft Connect needs icu.dll</summary>
+
+Microsoft's C++ runtime loads `icu.dll`, part of Windows 10 and later, for time zone data and throws an exception when it's missing. Since 8 December 2026 Ubisoft Connect runs into this while it loads achievement timestamps, and the uncaught exception closes it. Wine 10, which CrossOver 25 is based on, has no `icu.dll` ([Wine bug 53354](https://bugs.winehq.org/show_bug.cgi?id=53354)).
+
+`icu_shim.c` provides the 13 time zone functions the [runtime loads](https://github.com/microsoft/STL/blob/main/stl/src/tzdb.cpp), plus one that older versions may use. It isn't a full ICU. It reads macOS's own time zone files in `/usr/share/zoneinfo`, so it stays current with macOS updates, opens no network connections and writes nothing. Only a 32-bit version is installed, because Ubisoft Connect is a 32-bit program. `install.sh` never replaces an `icu.dll` that isn't this one.
+</details>
+
 ## Uninstall
 
 ```bash
 ./uninstall.sh --all
 ```
 
-This puts the game's original DLL and CrossOver's own D3DMetal back and removes the bottle variables this setup added.
+This puts the game's original DLL and CrossOver's own D3DMetal back and removes `icu.dll` and the bottle variables this setup added.
 
 ## Status (December 2026)
 
 - Game Porting Toolkit 4.0 beta 3 is the newest D3DMetal; CrossOver 25.1 ships 2.1.
-- Since 8 December 2026, Ubisoft Connect 175.2 crashes in this bottle when it starts the game online: play with `./options.sh offline on` until that changes.
-- Game patch 3.0.1 (18 November 2026) is tested. After the next patch, run *Repair after update*.
+- Ubisoft Connect 175.4 is tested, online. Since 8 December 2026 it needs the `icu.dll` from this setup.
+- Game patch 3.0.1 (18 November 2026) is tested, and the game starts with the 12 December update. After the next patch, run *Repair after update*.
 - CodeWeavers rates Anno 117 *Runs Well* on CrossOver 26.3 (a paid upgrade); with it, parts of this setup may become unnecessary.
 
 ## More Bottled games

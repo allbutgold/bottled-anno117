@@ -20,7 +20,7 @@ DESC[keepdialog]="Show the 'Outdated graphics driver' dialog instead of clicking
 VAR[debug]=ANNO_SHIM_DEBUG;        DEF[debug]=off
 DESC[debug]="Log every frame the game shows (troubleshooting only; slightly slower)."
 VAR[offline]=ANNO_CONNECT_OFFLINE; DEF[offline]=off   # read by launch.sh, not by Wine
-DESC[offline]="Start Ubisoft Connect offline (launch.sh). Fixes Connect crashing before the game starts; no achievements or online features."
+DESC[offline]="Start Ubisoft Connect offline (launch.sh only). No achievements; after a game update, start once online first."
 UBI[cloudsaves]=syncsavegames;     DEF[cloudsaves]=on
 DESC[cloudsaves]="Ubisoft Connect cloud save sync."
 

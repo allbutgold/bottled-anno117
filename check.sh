@@ -20,6 +20,10 @@ if is_proxy "$GAME/amd_ags_x64.dll"; then
 else bad "proxy DLL missing (game update?) -> ./setup.sh"; fi
 [[ -f "$GAME/amd_ags_orig.dll" ]] && ok "original AGS kept as amd_ags_orig.dll" || bad "amd_ags_orig.dll missing -> ./setup.sh"
 [[ -f "$SYS/GameInput.dll" ]] && ok "GameInput.dll" || bad "GameInput.dll missing -> ./setup.sh"
+if is_icu_shim "$SYS32BIT/icu.dll" && [[ -f "$HERE/icu.dll" ]] && ! cmp -s "$HERE/icu.dll" "$SYS32BIT/icu.dll"; then
+  bad "installed icu.dll differs from this folder's -> ./install.sh"
+elif [[ -f "$SYS32BIT/icu.dll" ]]; then ok "icu.dll for Ubisoft Connect"
+else bad "icu.dll missing: Ubisoft Connect crashes when it starts the game -> ./setup.sh"; fi
 for kv in "${REQUIRED_ENV[@]}"; do
   [[ "$(env_get "${kv%%=*}")" == "${kv#*=}" ]] && ok "${kv%%=*}=${kv#*=}" || bad "${kv%%=*} not set -> ./setup.sh"
 done
@@ -29,8 +33,8 @@ grep -A3 -F '[Software\\Wine\\Mac Driver]' "$B/user.reg" 2>/dev/null | grep -qi 
 echo
 info "options (./options.sh to change):"
 "$HERE/options.sh" | sed '/^$/,$d' | cut -c1-26 | sed 's/^/        /'
-if connect_crashed_last && [[ "$(env_get ANNO_CONNECT_OFFLINE)" != 1 ]]; then
-  warn "Ubisoft Connect crashed at the last launch, before the game started -> ./options.sh offline on"
+if connect_crashed_last; then
+  warn "Ubisoft Connect crashed at the last launch, before the game started (see Troubleshooting in README.md)."
 fi
 low_power_mode && warn "Low Power Mode is on: the game runs slower (System Settings > Battery)."
 dmgs=($HOME/Downloads/Game_Porting_Toolkit*.dmg(N))
