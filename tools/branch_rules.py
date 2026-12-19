@@ -84,12 +84,13 @@ def main():
     if '--apply' not in sys.argv:
         print('GitHub differs from .github/branch-rules.json. Apply the file with --apply.')
         return 1
-    gh('', 'PATCH', rules['settings'])
+    # Check GitHub's replies: reading the settings again right away can still return the old ones.
+    repo = gh('', 'PATCH', rules['settings'])
     if ruleset_id is None:
-        gh('/rulesets', 'POST', rules['ruleset'])
+        ruleset = gh('/rulesets', 'POST', rules['ruleset'])
     else:
-        gh('/rulesets/%d' % ruleset_id, 'PUT', rules['ruleset'])
-    diff, _ = compare(rules)
+        ruleset = gh('/rulesets/%d' % ruleset_id, 'PUT', rules['ruleset'])
+    diff = differences(rules['settings'], repo, ['settings']) + differences(rules['ruleset'], ruleset, ['ruleset'])
     for d in diff:
         print('  still different: ' + d)
     print('Applied, but not everything took effect.' if diff else 'Applied. GitHub now matches the file.')
